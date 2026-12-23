@@ -152,9 +152,9 @@ select.btn{width:100%;padding:0 10px;font-size:16px}
 .lic i{width:22px;height:22px;border-radius:50%;border:2px solid var(--rule);display:grid;place-items:center;font:600 13px/1 "Instrument Sans",sans-serif}
 .lic .ok i{background:var(--route);border-color:var(--route);color:#fff}
 [hidden]{display:none!important}
-#plano summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}
-#plano summary::before{content:"+";width:20px;color:var(--route);font-size:20px}
-#plano details[open] summary::before{content:"\2212"}
+#vJog summary,#plano summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}
+#vJog summary::before,#plano summary::before{content:"+";width:20px;color:var(--route);font-size:20px}
+#vJog details[open] summary::before,#plano details[open] summary::before{content:"\2212"}
 #temaB{position:absolute;left:290px;bottom:48px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--brass);background:rgba(244,236,220,.96);color:#1c1512;font:500 15px/1 "Instrument Sans",system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.4)}
 #temaM{position:absolute;left:290px;bottom:100px;z-index:6;width:230px;padding:6px;border-radius:14px;background:var(--paper);color:var(--ink);box-shadow:0 12px 40px rgba(0,0,0,.5)}
 #temaM button{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:center;width:100%;min-height:46px;border:0;border-radius:9px;background:none;color:inherit;font:500 15px/1.2 "Instrument Sans",sans-serif;text-align:left;cursor:pointer}
@@ -207,6 +207,11 @@ select.btn{width:100%;padding:0 10px;font-size:16px}
 #temaM{max-height:60vh;overflow-y:auto}
 .vari{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.lv{font:500 15px/1 "Instrument Sans",sans-serif;padding:9px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink)}button.lv{cursor:pointer}.lv.bom{border-color:#5d9439}.lv.mau{border-color:#c9503a}.lv.aq{box-shadow:inset 0 0 0 1px var(--route);border-color:var(--route)}
 .box .pas{grid-template-columns:repeat(4,minmax(0,1fr));margin:8px 0}.box .pas .btn{margin:0}
+.sq.dc{box-shadow:inset 0 0 0 calc(var(--s)/90) #ff8c14}
+.lex{line-height:1.42}.lex .nt{font:600 12px/1 'Instrument Sans',system-ui,sans-serif;font-style:normal;display:inline-block;padding:4px 8px;border-radius:99px;margin:0 2px 0 7px;vertical-align:1px;color:#fff;background:#4d7a2f}
+.lex .nt.liv{background:#8a5a2b}.lex .nt.med{background:#f2c14e;color:#2a1d00}.lex .nt.mau{background:#b93325}
+.lex.ag{border-top:1px solid var(--rule);padding-top:8px;margin-top:8px!important}.lex.pos{opacity:.78}
+#vJog details{margin:0 0 12px}
 .lt{font:italic 500 28px/1.1 Newsreader,Georgia,serif;margin:4px 0 6px}.esc .lt{font:600 22px/1.2 "Instrument Sans",sans-serif}
 .cs>.foot{padding:14px 0 10px;margin-top:10px;border-top:1px solid var(--rule)}
 #inst{margin-bottom:12px}
@@ -225,6 +230,7 @@ select.btn{width:100%;padding:0 10px;font-size:16px}
  #post{right:12px}#temaB{left:auto;right:124px}
  #temaM,.d2 #temaM{top:46px;bottom:auto;left:auto;right:12px;max-height:44dvh}
  #compass{top:46px}.big{position:static;box-shadow:none}
+ :root[data-modo=jogo] #kick,:root[data-modo=jogo] #line{display:none}:root[data-modo=jogo] #cab{margin-bottom:8px}
  #name{font-size:23px!important}.lt{font-size:24px!important}
 }
 @media (max-width:760px) and (max-width:374px){#stage h1,.d2 #stage h1,.esc #stage h1{font-size:16px}}
@@ -2244,7 +2250,7 @@ function refresh(){const id=inicio?-1:posId(game),h=game.history();
  if(queue.length)setTimeout(()=>{const s=queue.shift();if(s)play(s)},RM?0:260);
  else if(onChip!==null&&h.join(' ')!==FAMOUS[onChip][1]){onChip=null;[...$('famous').children].forEach(c=>c.classList.remove('on'))}
  depois()}
-function rotasVisiveis(rs){if(game.game_over()||dica)return [];if(modo!=='jog')return modo==='exp'?rs:[];if(!jogo||jogo.fim||jogo.pausa||game.turn()!==jogo.lado||guarda('ver')==='0')return [];const l=naLinha();return l?rs.filter(r=>r.san===l):rs}
+function rotasVisiveis(rs){if(game.game_over()||dica)return [];return modo==='exp'?rs:[]}
 const FAMOUS=[['Siciliana Najdorf','e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6'],['Abertura Italiana','e4 e5 Nf3 Nc6 Bc4'],['Ruy López','e4 e5 Nf3 Nc6 Bb5'],['Gambito da Dama Recusado','d4 d5 c4 e6'],['Caro-Kann','e4 c6 d4 d5'],['Índia do Rei','d4 Nf6 c4 g6 Nc3 Bg7 e4 d6'],['Sistema de Londres','d4 d5 Nf3 Nf6 Bf4']];
 let queue=[],onChip=null;
 $('famous').innerHTML='';FAMOUS.forEach(([n,l],i)=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=n;b.addEventListener('click',()=>playLine(l,i));$('famous').appendChild(b)});
@@ -2391,7 +2397,7 @@ const poe=(e,sq)=>{const [x,y]=xy(sq);e.style.transform=`translate(${x*100}%,${y
 function pinta2(){const alvo=fant?fant.al:{},sel=fant?fant.sq:selected;if(selected)for(const m of game.moves({square:selected,verbose:true}))alvo[m.to]=m.captured?'k':'t';
  let xeque=null;if(game.in_check()){const b=game.board();for(let r=0;r<8;r++)for(let f=0;f<8;f++)if(b[r][f]&&b[r][f].type==='k'&&b[r][f].color===game.turn())xeque='abcdefgh'[f]+(8-r)}
  for(let i=0;i<64;i++){const sq=casaEm(i),x=i%8,y=i>>3,d=cas2[i];d.style.left=x*12.5+'%';d.style.top=y*12.5+'%';
-  d.className='sq '+((x+y)%2?'e':'l')+(sq===sel?' s':marca&&(marca[0]===sq||marca[1]===sq)?' u':sq===xeque?' x':'')+(alvo[sq]?' '+alvo[sq]:'');
+  d.className='sq '+((x+y)%2?'e':'l')+(sq===sel?' s':marca&&(marca[0]===sq||marca[1]===sq)?' u':sq===xeque?' x':'')+(modo==='jog'&&dica&&dica.includes(sq)?' dc':'')+(alvo[sq]?' '+alvo[sq]:'');
   d.innerHTML=(x===0?`<em class="r">${sq[1]}</em>`:'')+(y===7?`<em class="f">${sq[0]}</em>`:'')}}
 function monta2(){for(const k in el2)el2[k].remove();el2={};const b=game.board();
  for(let r=0;r<8;r++)for(let f=0;f<8;f++){const c=b[r][f];if(!c)continue;const e=document.createElement('div');e.className='p';e.innerHTML=pecaSvg(c.color,c.type);const sq='abcdefgh'[f]+(8-r);poe(e,sq);b2.appendChild(e);el2[sq]=e}
@@ -2400,7 +2406,7 @@ function anda2(mv){const cap=mv.flags.includes('e')?mv.to[0]+mv.from[1]:mv.to;if
  const e=el2[mv.from];delete el2[mv.from];el2[mv.to]=e;if(!e)return monta2();poe(e,mv.to);if(mv.promotion)e.innerHTML=pecaSvg(mv.color,mv.promotion);
  if(/[kq]/.test(mv.flags)){const r=mv.from[1],[a,b]=mv.flags.includes('k')?['h','f']:['a','d'],t=el2[a+r];delete el2[a+r];if(t){el2[b+r]=t;poe(t,b+r)}}
  pinta2()}
-function setas2(){const rs=dica?[{from:dica[0],to:dica[1]}]:arcs.slice(0,5).map(a=>a.r);
+function setas2(){const rs=modo==='jog'?[]:dica?[{from:dica[0],to:dica[1]}]:arcs.slice(0,5).map(a=>a.r);
  seta.innerHTML=rs.map((r,i)=>{const [a,b]=xy(r.from),[c,d]=xy(r.to),L=Math.hypot(c-a,d-b),ux=(c-a)/L,uy=(d-b)/L,x1=a+.5+ux*.2,y1=b+.5+uy*.2,x2=c+.5-ux*.28,y2=d+.5-uy*.28,cor=i?'rgba(40,40,40,.34)':'rgba(255,140,20,.88)',w=i?.1:.15,h=w*1.9;
   return `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${cor}" stroke-width="${w}"/><path d="M${x2+ux*h*1.3} ${y2+uy*h*1.3}L${x2-uy*h} ${y2+ux*h}L${x2+uy*h} ${y2-ux*h}Z" fill="${cor}"/>`}).join('')}
 function mede2(){const W=stage.clientWidth,H=stage.clientHeight,wide=innerWidth>760,cw=wide?$('card').offsetWidth+30:0,aw=W-cw,topo=wide?62:44,s=Math.floor(Math.min(aw-(wide?40:12),H-topo-(wide?72:6))/8)*8;
@@ -2442,7 +2448,7 @@ const posicao=()=>{const h=game.history({verbose:true});return 'position '+(inic
 function pergunta(modo,pos){pos=pos||posicao();if(ouvir&&W)W.postMessage('stop');
  const r=fila.then(()=>new Promise(ok=>{const w=motor();if(!w)return ok(null);const pv={};
   const lim=setTimeout(()=>{w.terminate();W=null;ouvir=null;semMotor=true;ok(null)},25000);
-  ouvir=l=>{let m;if(m=l.match(/multipv (\d+) score (cp|mate) (-?\d+).* pv (\S+)/))pv[m[1]]={d:1,pv:l.split(' pv ')[1],s:m[2]==='mate'?(+m[3]>0?1e4:-1e4):+m[3],m:m[4]};
+  ouvir=l=>{let m;if(m=l.match(/multipv (\d+) score (cp|mate) (-?\d+).* pv (\S+)/))pv[m[1]]={d:1,p:+(l.match(/ depth (\d+)/)||[])[1]||0,pv:l.split(' pv ')[1],s:m[2]==='mate'?(+m[3]>0?1e4:-1e4):+m[3],m:m[4]};
    if(m=l.match(/^bestmove (\S+)/)){clearTimeout(lim);ouvir=null;ok(m[1].length>3&&m[1]!=='0000'?{best:m[1],pv}:null)}};
   for(const k in modo.o)w.postMessage(`setoption name ${k} value ${modo.o[k]}`);w.postMessage(pos);w.postMessage('go '+modo.go)}));
  fila=r.catch(()=>{});return r}
@@ -2469,22 +2475,115 @@ function lanceMeu(san){if(busy||!podeJogar())return;dica=null;
 function comeca(o){jogo={nivel:o.nivel,lado:o.lado,linha:o.linha||null,nome:o.nome||'',meta:o.meta||null,lic:o.lic||null,tre:o.tre||null,fim:null};if(typeof tr!=='undefined'){paraTempo();tr={tipo:null}}modo='jog';aviso='';flipped=o.lado==='b';camT.az=flipped?Math.PI:0;zera(o.fen);aba();mostra();motor();$('card').querySelector('.cs').scrollTop=0}
 function livro(){if(inicio)return null;const l=naLinha();if(l)return l;const rs=roadsHere().filter(r=>r.count>=(jogo.nivel>1?6:2)).slice(0,jogo.nivel>1?3:6);if(!rs.length||game.history().length>16)return null;
  let t=Math.random()*rs.reduce((a,r)=>a+r.count,0);for(const r of rs){t-=r.count;if(t<=0)return r.san}return rs[0].san}
-async function pensa(){const v=vez;pensando=true;painel();const t0=Date.now();let san=livro();
+async function pensa(){const v=vez;pensando=true;exT++;painel();const t0=Date.now();await julga(v);if(v!==vez)return;painel();let san=livro();
  if(!san){const n=jogo.nivel,r=await pergunta(MODOS[n]);if(v!==vez)return;const m=r&&deUci(n===0?capivara(r.pv,Math.random)||r.best:r.best);san=(m||reserva()).san}
  await espera(Math.max(0,(RM?200:650)-(Date.now()-t0)));if(v!==vez)return;pensando=false;play(san)}
 function fimDe(){if(!game.game_over())return null;if(game.in_checkmate()){const g=game.turn()==='w'?'b':'w';return {r:g===jogo.lado?1:-1,t:g===jogo.lado?'Xeque-mate! Você venceu.':'Xeque-mate. O computador venceu.'}}
  return {r:0,t:game.in_stalemate()?'Empate: rei afogado.':game.insufficient_material()?'Empate: falta material para dar mate.':game.in_threefold_repetition()?'Empate por repetição.':'Empate pela regra dos 50 lances.'}}
 function depois(){pinta2();setas2();
- if(modo==='jog'&&jogo){jogo.fim=jogo.fim&&jogo.fim.des?jogo.fim:fimDe();if(jogo.fim&&jogo.lic&&(jogo.fim.r===1||(jogo.meta==='empatar'&&jogo.fim.r===0)))feita(jogo.lic);
+ if(modo==='jog'&&jogo){anota();jogo.fim=jogo.fim&&jogo.fim.des?jogo.fim:fimDe();if(jogo.fim&&jogo.lic&&(jogo.fim.r===1||(jogo.meta==='empatar'&&jogo.fim.r===0)))feita(jogo.lic);
   if(jogo.fim&&!jogo.conta){jogo.conta=1;if(!inicio){P.part[jogo.fim.r===1?'v':jogo.fim.r===0?'e':'d']++}hojeTreinei();gravaP()}
-  if(!jogo.fim&&!jogo.pausa&&!pensando&&game.turn()!==jogo.lado)pensa()}
+  if(!jogo.fim&&!jogo.pausa&&!pensando&&game.turn()!==jogo.lado)pensa();else if(!jogo.fim&&!jogo.pausa&&!pensando)prepara()}
  if(modo==='est'&&licao&&licao.sol){if(passo>=licao.sol.length)feita(licao.id);else if(passo%2){const v=vez,s=licao.sol[passo];setTimeout(()=>{if(v===vez&&modo==='est'&&!busy){passo++;play(s)}},RM?150:550)}}
  if(modo==='tre')depoisTre();
  painel()}
 async function pedeDica(){if(!podeJogar()||busy)return;
  if(modo==='tre'){const c=tr.tipo==='mestre'?game.moves({verbose:true}).find(x=>x.san===tr.ms[game.history().length]):deUci(tr.p.ms[passo]);if(!c)return;if(tr.tipo!=='mestre'&&!tr.erro){tr.erro=true;contaProb(false)}aviso='Olhe para a peça em '+c.from+'.';if(tr.tipo==='mestre')tr.msg=aviso;dica=[c.from,c.from];refresh();return}if(modo==='est'){const m=game.moves({verbose:true}).find(x=>x.san===licao.sol[passo]);aviso='A peça certa está marcada: '+pt(m.san)+'.';dica=[m.from,m.to];refresh();return}
- const l=naLinha();let m=l&&game.moves({verbose:true}).find(x=>x.san===l);const v=vez;if(!m){aviso='Procurando um bom lance...';painel();const r=await pergunta({go:'movetime 900',o:{'Skill Level':20,MultiPV:1}});if(v!==vez||!podeJogar())return;m=r?deUci(r.best):reserva()}
- aviso=(l?'Na abertura, o lance é ':'Boa ideia: ')+pt(m.san)+'.';dica=[m.from,m.to];refresh()}
+ const l=naLinha();let m=l&&game.moves({verbose:true}).find(x=>x.san===l);const v=vez;if(!m){exT++;aviso='Procurando um bom lance...';painel();const r=await pergunta({go:'movetime 900',o:{'Skill Level':20,MultiPV:1}});if(v!==vez||!podeJogar())return;m=r?deUci(r.best):reserva()}
+ const hv=game.history({verbose:true});aviso=(l?'Na linha que você treina, o lance é ':'Boa ideia: ')+pt(m.san)+'. '+fatos(game.fen(),m.san,hv[hv.length-1],inicio?40:hv.length).slice(0,2).join(' ').replace('estava','está');dica=[m.from,m.to];refresh()}
+
+/* ---------- explicação de cada lance (fatos lidos do tabuleiro) ---------- */
+const NP={p:'o peão',n:'o cavalo',b:'o bispo',r:'a torre',q:'a dama',k:'o rei'},VP={p:1,n:3,b:3,r:5,q:9,k:100};
+const oP=(t,sq)=>NP[t]+(sq?' de '+sq:''),junta=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' e '+l[l.length-1];
+const inv=c=>c==='w'?'b':'w';
+function mapa(g){const M={},b=g.board();for(let r=0;r<8;r++)for(let f=0;f<8;f++)if(b[r][f])M['abcdefgh'[f]+(8-r)]=b[r][f];return M}
+const anda=(sq,x,y)=>{const f=sq.charCodeAt(0)-97+x,r=+sq[1]+y;return f<0||f>7||r<1||r>8?null:'abcdefgh'[f]+r};
+const DIR={b:[[1,1],[1,-1],[-1,1],[-1,-1]],r:[[1,0],[-1,0],[0,1],[0,-1]],n:[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]]};DIR.q=DIR.k=DIR.b.concat(DIR.r);
+function alcance(M,sq){const p=M[sq],o=[];if(p.type==='p'){for(const x of [-1,1]){const s=anda(sq,x,p.color==='w'?1:-1);if(s)o.push(s)}return o}
+ for(const [x,y] of DIR[p.type]){let s=anda(sq,x,y);while(s){o.push(s);if(M[s]||p.type==='n'||p.type==='k')break;s=anda(s,x,y)}}return o}
+const reiDe=(M,c)=>Object.keys(M).find(s=>M[s].color===c&&M[s].type==='k');
+const miram=(M,sq,c)=>Object.keys(M).filter(s=>M[s].color===c&&alcance(M,s).includes(sq));
+const move1=(M,a,b)=>{const N={...M};N[b]=N[a];delete N[a];return N};
+// quem pode mesmo capturar: fora as peças cravadas e o rei em casa vigiada
+const capturam=(M,sq,c)=>miram(M,sq,c).filter(s=>{const N=move1(M,s,sq),k=reiDe(N,c);return !k||!miram(N,k,inv(c)).length});
+// quanto material a cor c ganha se começar as capturas nessa casa
+function ganha(M,sq,c){const l=capturam(M,sq,c).sort((a,b)=>VP[M[a].type]-VP[M[b].type]);if(!l.length)return 0;return Math.max(0,VP[M[sq].type]-ganha(move1(M,l[0],sq),sq,inv(c)))}
+function cravada(M,sq){const p=M[sq],o=[];if(!'brq'.includes(p.type))return o;for(const [x,y] of DIR[p.type]){let s=anda(sq,x,y);while(s&&!M[s])s=anda(s,x,y);if(!s||M[s].color===p.color||'pk'.includes(M[s].type))continue;let z=anda(s,x,y);while(z&&!M[z])z=anda(z,x,y);
+  if(z&&M[z].color!==p.color&&(M[z].type==='k'||(M[z].type==='q'&&p.type!=='q'&&VP[M[s].type]<9)))o.push([s,z])}return o}
+const passado=(M,sq)=>{const c=M[sq].color,d=c==='w'?1:-1,f=sq.charCodeAt(0);return !Object.keys(M).some(s=>M[s].type==='p'&&M[s].color!==c&&Math.abs(s.charCodeAt(0)-f)<2&&(+s[1]-+sq[1])*d>0)};
+// devolve frases sobre o que o lance faz, da mais importante para a menos
+function fatos(fen,san,ant,ply){const g=new Chess(fen),A=mapa(g),mv=g.move(san);if(!mv)return [];const B=mapa(g),c=mv.color,o=inv(c),a=mv.from,z=mv.to,t=B[z].type,F=[],ini=ply<24,cas=c==='w'?'1':'8',cen=['d4','e4','d5','e5'];
+ if(g.in_checkmate())return ['É xeque-mate.'];
+ const roque=/[kq]/.test(mv.flags),xeque=g.in_check();
+ if(roque)F.push('Faz o roque: o rei fica mais protegido e a torre entra no jogo.');
+ if(mv.promotion)F.push('O peão chega à última casa e vira '+NP[t].slice(2)+'.');
+ if(mv.captured){if(mv.flags.includes('e'))F.push('Captura o peão en passant, de passagem.');else if(ant&&ant.captured&&ant.to===z)F.push('Retoma em '+z+' e recupera material.');else F.push('Captura '+oP(mv.captured,z)+(!capturam(B,z,o).length?(!miram(A,z,o).length?', que estava sem defesa.':', e o adversário não consegue retomar.'):'.'))}
+ if(xeque)F.push(g.moves({verbose:true}).every(m=>m.piece==='k')?'Dá xeque, e o rei é obrigado a andar.':'Dá xeque.');
+ const risco=ganha(B,z,o)>0,novos=Object.keys(B).filter(s=>B[s].color===o&&B[s].type!=='k'&&ganha(B,s,c)>0&&!(A[s]&&ganha(A,s,c)>0)),meus=alcance(B,z),dir=novos.filter(s=>meus.includes(s)),ind=novos.filter(s=>!meus.includes(s));
+ if(!mv.captured&&!roque&&t!=='p'&&t!=='k'&&ganha(A,a,o)>0&&!risco)F.push('Tira '+oP(t)+' do perigo.');
+ if(dir.length>1&&!risco)F.push('Ataca '+(dir.length===2?'duas peças':dir.length+' peças')+' ao mesmo tempo: '+junta(dir.map(s=>oP(B[s].type,s)))+'.');
+ else if(dir.length)F.push((xeque?'Também ataca ':'Ameaça capturar ')+oP(B[dir[0]].type,dir[0])+'.');
+ for(const [s,k] of cravada(B,z).slice(0,1))if(!risco){const f='rq'.includes(B[s].type)?'ela':'ele';F.push(B[k].type==='k'?'Crava '+oP(B[s].type,s)+': '+f+' não pode sair da linha, porque o rei está atrás.':'Prende '+oP(B[s].type,s)+': se '+f+' sair, a dama fica atacada.')}
+ if(ind.length){const s=ind[0],q=capturam(B,s,c).find(x=>x!==z&&A[x]&&!alcance(A,x).includes(s));if(q)F.push('Abre a linha para '+oP(B[q].type,q)+' ameaçar '+oP(B[s].type,s)+'.')}
+ const def=Object.keys(B).filter(s=>s!==z&&B[s].color===c&&B[s].type!=='k'&&A[s]&&ganha(A,s,o)>0&&ganha(B,s,o)===0);if(def.length&&!xeque)F.push((mv.captured?'Também protege ':'Protege ')+junta(def.slice(0,2).map(s=>oP(B[s].type,s)))+'.');
+ if(ini&&!roque&&!mv.captured){const ce=meus.filter(s=>cen.includes(s)).sort();
+  if((t==='n'||t==='b')&&a[1]===cas)F.push('Desenvolve '+oP(t)+(ce.length?' e controla '+junta(ce):'')+'.');
+  if(t==='p'){if(cen.includes(z))F.push('Ocupa o centro com um peão.');else if(ce.length&&'cf'.includes(z[0]))F.push('Disputa o centro, mirando '+junta(ce)+'.');
+   if((z[0]==='g'||z[0]==='b')&&z[1]===(c==='w'?'3':'6')){const h=(z[0]==='g'?'f':'c')+cas;if(B[h]&&B[h].type==='b'&&B[h].color===c)F.push('Prepara o bispo em '+z[0]+(c==='w'?'2':'7')+', na diagonal longa.')}
+   else{const lib=['c'+cas,'f'+cas,'d'+cas].filter(s=>B[s]&&B[s].color===c&&'bq'.includes(B[s].type)&&!alcance(A,s).some(x=>!A[x])&&alcance(B,s).some(x=>!B[x]));if(lib.length)F.push('Abre caminho para '+junta(lib.map(s=>oP(B[s].type)))+'.')}}}
+ if(t==='r'&&!roque&&!mv.captured){const pe=Object.keys(B).filter(s=>s[0]===z[0]&&B[s].type==='p');if(a[0]!==z[0]&&!pe.length)F.push('Põe a torre na coluna '+z[0]+', que está aberta.');else if(a[0]!==z[0]&&!pe.some(s=>B[s].color===c))F.push('Põe a torre na coluna '+z[0]+', sem peões próprios na frente.');if(z[1]===(c==='w'?'7':'2'))F.push('A torre chega à fila dos peões adversários.')}
+ if(t==='p'&&!ini&&passado(B,z)){const n=c==='w'?8-z[1]:z[1]-1;F.push('Avança o peão passado: '+(n===1?'falta 1 casa':'faltam '+n+' casas')+' para promover.')}
+ const pcs=Object.values(B).filter(p=>!'pk'.includes(p.type)).reduce((s,p)=>s+VP[p.type],0),dc=s=>Math.max(Math.abs(s.charCodeAt(0)-100.5),Math.abs(+s[1]-4.5));
+ if(t==='k'&&!roque&&pcs<=20&&dc(z)<dc(a))F.push('Aproxima o rei do centro, como se faz no final.');
+ if(!F.length&&t==='p'){const v=meus.filter(s=>!B[s]);if(v.length)F.push('Controla '+junta(v)+' com o peão e ganha espaço.')}
+ if(!F.length&&t==='q'&&a==='d'+cas)F.push('Coloca a dama em jogo.');
+ if(!F.length)F.push('Leva '+oP(t)+' para '+z+', sem ameaça direta.');
+ return F}
+/* ---------- conversa da partida: o que cada lance fez, a nota e a ameaça ---------- */
+let exT=0;
+const lim=s=>Math.max(-1000,Math.min(1000,s)),PROFJ={go:'depth 12 movetime 800'};
+const NOTA=[[15,'Excelente','bom'],[45,'Ótimo','bom'],[90,'Bom','bom'],[170,'Impreciso','med'],[300,'Erro','mau'],[1e9,'Erro grave','mau']];
+function jogoAte(n){const g=new Chess(inicio||undefined);game.history().slice(0,n).forEach(s=>g.move(s));return g}
+const frase=(g,san)=>{const h=g.history({verbose:true});return fatos(g.fen(),san,h[h.length-1],inicio?40:h.length)[0].replace('estava','está')};
+// guarda os fatos de cada lance já feito
+function anota(){const h=game.history({verbose:true}),x=jogo.ex=jogo.ex||[];if(x.length>h.length)x.length=h.length;let k=0;while(k<x.length&&x[k].s===h[k].san)k++;x.length=k;if(k===h.length)return;
+ const g=jogoAte(k);for(;k<h.length;k++){const f=fatos(g.fen(),h[k].san,h[k-1],inicio?40:k),q=/^(Captura|Retoma)/.test(f[0])?3:2;g.move(h[k].san);x.push({s:h[k].san,c:h[k].color,f:f.slice(0,q).join(' '),liv:!inicio&&posId(g)>=0})}}
+// dá nota ao lance do jogador, comparando com o melhor
+async function julga(v){const n=game.history().length;if(!n||semMotor)return;const e=jogo.ex[n-1];if(!e||e.c!==jogo.lado||e.n)return;
+ const g0=jogoAte(n-1),lv=game.history({verbose:true})[n-1];let a=jogo.av;if(!a||a.k!==g0.fen()||a.p<9){const r=await analisa(g0,PROFJ.go,1,inicio);if(v!==vez||!r)return;a={k:g0.fen(),s:r[0].s,u:r[0].m}}
+ const g1=jogoAte(n),d=await analisa(g1,PROFJ.go,1,inicio);if(v!==vez||!d)return;
+ const igual=a.u===uciDe(lv),perda=igual?0:Math.max(0,lim(a.s)-lim(-d[0].s));e.dep=d[0].s;
+ if(e.liv&&perda<120){e.n='Lance de livro';e.k='liv';return}
+ if(igual){e.n='Melhor lance';e.k='bom';return}
+ const q=NOTA.find(x=>perda<x[0]);e.n=q[1];e.k=q[2];if(perda<90)return;
+ const mb=mvDe(g0,a.u),rp=mvDe(g1,d[0].m),t=[];
+ if(rp)t.push(d[0].s>=9000?'O problema: permite um mate forçado, começando com '+pt(rp.san)+'.':'O problema: permite '+pt(rp.san)+'. '+frase(g1,rp.san));
+ if(mb)t.push(a.s>=9000?'Havia mate forçado, começando com '+pt(mb.san)+'.':'Melhor era '+pt(mb.san)+'. '+frase(g0,mb.san));e.pq=t}
+// na vez do jogador: avalia a posição e procura a ameaça do computador
+async function prepara(){const n=game.history().length,k=game.fen(),v=vez;if(semMotor||(jogo.av&&jogo.av.k===k&&jogo.av.ok))return;const tk=++exT,val=()=>tk===exT&&v===vez&&jogo&&game.fen()===k;
+ const r=await analisa(jogoAte(n),PROFJ.go,1,inicio);if(!val()||!r)return;const av={k,s:r[0].s,u:r[0].m,p:r[0].p};jogo.av=av;
+ const pr=n>1?jogo.ex[n-2].dep:null;if(pr!=null&&n&&lim(pr)+lim(av.s)>=170)av.erro=true;
+ if(!game.in_check()&&n){const c=k.split(' ');c[1]=inv(c[1]);c[3]='-';const q=c.join(' '),z=await pergunta({go:'depth 10 movetime 600',o:{'Skill Level':20,MultiPV:1}},'position fen '+q);if(!val())return;const w=z&&z.pv[1];
+  if(w){const g=new Chess(q),m=mvDe(g,w.m);if(m){const f=fatos(q,m.san,null,40)[0],d=lim(w.s)+lim(av.s),mate=w.s>=9000&&av.s>-9000;if(mate||d>=300||(d>=150&&/^(Captura|Retoma|Dá|Ataca)/.test(f)))av.am=[pt(m.san),mate?'pode levar a mate':f.replace('estava','está').replace(/\.$/,'').replace(/^./,x=>x.toLowerCase())]}}}
+ av.ok=1;painel()}
+const comoEsta=s=>{const a=Math.abs(s);if(a<=60)return 'equilibrada';const q=s>0?'você ':'o computador ';return q+(a>=9000?'tem mate forçado':a>300?'está ganhando':a>160?'está melhor':'está um pouco melhor')};
+function faltaDes(){const c=jogo.lado,M=mapa(game),r=c==='w'?'1':'8',l=[['b','n'],['g','n'],['c','b'],['f','b']].filter(([f,t])=>{const p=M[f+r];return p&&p.type===t&&p.color===c}).map(([f,t])=>oP(t,f+r)),d=game.fen().split(' ')[2],ro=c==='w'?/[KQ]/.test(d):/[kq]/.test(d),t=[];
+ if(l.length)t.push('desenvolver '+junta(l));if(ro)t.push('fazer o roque');return t.length?'Ainda falta '+junta(t)+'.':''}
+const linhaEx=(e,todo)=>{const p=E('p',{className:'lex'},E('b',{textContent:(e.c===jogo.lado?'Você: ':'Computador: ')+pt(e.s)}),e.n?E('i',{className:'nt '+e.k,textContent:e.n}):null,' '+e.f);return [p,...(e.pq||[]).map(t=>E('p',{className:'lex',textContent:t}))]};
+function caixaEx(v){const x=jogo.ex||[],n=x.length;if(!n)return;const minha=game.turn()===jogo.lado,b=E('div',{className:'box',id:'exJ'});b.setAttribute('aria-live','polite');
+ const l=jogo.pausa?x.slice(-1):jogo.fim||minha?x.slice(-2):x.slice(-1);l.forEach(e=>b.append(...linhaEx(e)));
+ if(jogo.fim||jogo.pausa){v.append(b);return}
+ if(!minha)b.append(E('p',{className:'lex ag',textContent:l[0].n||semMotor?'O computador está pensando...':'Avaliando o seu lance...'}));
+ else{const a=jogo.av&&jogo.av.k===game.fen()&&jogo.av.ok?jogo.av:null,t=[];if(!a){if(!semMotor)t.push('Procurando ameaças...')}
+  else{if(game.in_check())t.push('Você está em xeque: resolva isso primeiro.');if(a.erro)t.push('O computador vacilou. Procure um lance forte!');if(a.am)t.push('Cuidado: a ameaça é '+a.am[0]+' ('+a.am[1]+').');else if(!game.in_check()&&!a.erro)t.push('Nenhuma ameaça grave à vista.')}
+  if(!inicio&&n<24&&!(a&&(a.am||a.erro)))t.push(faltaDes());
+  if(t.join(''))b.append(E('p',{className:'lex ag'},E('b',{textContent:'Agora: '}),t.filter(Boolean).join(' ')));
+  if(a)b.append(E('p',{className:'lex pos',textContent:'Posição: '+comoEsta(a.s)+'.'}))}
+ v.append(b)}
+function listaEx(v){const x=jogo.ex||[];if(x.length<3)return;const d=E('details',{open:!!jogo.abL},E('summary',{textContent:'Todos os lances explicados'})),b=E('div',{className:'box'});const i0=inicio?(+inicio.split(' ')[5]-1)*2+(inicio.split(' ')[1]==='b'?1:0):0;
+ x.forEach((e,i)=>{const k=i0+i,p=linhaEx(e);p[0].prepend((Math.floor(k/2)+1)+(k%2?'... ':'. '));b.append(...p)});d.ontoggle=()=>{if(jogo)jogo.abL=d.open};d.append(b);v.append(d)}
+
+
 
 /* ---------- depois da abertura ---------- */
 const PLANOS=[
@@ -2784,7 +2883,7 @@ function montaJogo(v){if(v.dataset.k==='m'){return}v.dataset.k='m';v.replaceChil
  v.append(E('h3',{},E('label',{htmlFor:'selAb',textContent:'Abertura para treinar'})),sl,E('h3',{textContent:'Você joga de'}),sg,E('h3',{textContent:'Escolha o adversário'}),nv,
   bot('Começar partida',()=>{const k=sl.value,l=k===''?null:k==='x'?ultimo:LINHAS[k][1].split(' ');comeca({nivel,lado:cor==='?'?(Math.random()<.5?'w':'b'):cor,linha:l,nome:k===''||k==='x'?'':LINHAS[k][0]})},'btn pri big'))}
 function painelJogo(v){v.dataset.k='j';v.replaceChildren();const n=NIVEIS[jogo.nivel],h=game.history(),f=jogo.fim;
- v.append(E('div',{className:'adv',innerHTML:pecaSvg(jogo.lado==='w'?'b':'w',n.p)},E('div',{},E('b',{textContent:n.n}),E('span',{textContent:f?'Partida encerrada':pensando?'Pensando...':jogo.pausa?'Esperando você decidir':'Sua vez, você está de '+(jogo.lado==='w'?'brancas':'pretas')}))));
+ const topoJ=E('div');v.append(topoJ);v.append(E('div',{className:'adv',innerHTML:pecaSvg(jogo.lado==='w'?'b':'w',n.p)},E('div',{},E('b',{textContent:n.n}),E('span',{textContent:f?'Partida encerrada':pensando?'Pensando...':jogo.pausa?'Esperando você decidir':'Sua vez, você está de '+(jogo.lado==='w'?'brancas':'pretas')}))));
  const cx=E('div',{className:'box'});cx.setAttribute('aria-live','polite');v.append(cx);const P2=t=>cx.append(E('p',{textContent:t}));
  if(f){cx.append(E('p',{},E('b',{textContent:f.t})));if(jogo.meta)P2(f.r===1||(jogo.meta==='empatar'&&f.r===0)?'Objetivo cumprido. Esse final você já sabe.':'O objetivo era '+jogo.meta+'. Tente de novo.');
   if(jogo.rev&&!jogo.rev.ok)cx.append(E('p',{id:'revN',textContent:'Analisando a partida...'}));else if(jogo.rev){if(!jogo.rev.l.length)P2('Nenhum erro grave. Partida limpa!');else{cx.append(E('p',{},E('b',{textContent:'Seus piores momentos:'})));jogo.rev.l.forEach(x=>P2('Lance '+(Math.floor(x.i/2)+1)+': você jogou '+pt(x.j)+'. O melhor era '+pt(x.ms)+'.'));const nu=jogo.rev.l.filter(x=>x.uni).length;if(nu){P2(nu===1?'Um deles virou problema para você treinar.':nu+' deles viraram problemas para você treinar.');cx.append(bot('Praticar meus erros',()=>{troca('tre');abreTreino('erros')},'btn pri'))}}}
@@ -2792,12 +2891,13 @@ function painelJogo(v){v.dataset.k='j';v.replaceChildren();const n=NIVEIS[jogo.n
  else if(jogo.pausa){P2('Na linha que você está treinando, o lance aqui é '+pt(jogo.pausa)+'.');cx.append(bot('Tentar de novo',()=>{jogo.pausa=null;game.undo();marca=null;mostra()},'btn pri'),bot('Seguir assim',()=>{jogo.pausa=null;jogo.solto=true;refresh()}))}
  else if(jogo.meta){P2(jogo.nome+': seu objetivo é '+jogo.meta+'.')}
  else if(inicio)P2(jogo.nome+': jogue a posição até o fim.')
- else{const l=naLinha();if(l||(jogo.linha&&!jogo.solto&&h.length<jogo.linha.length))P2((jogo.nome?'Treinando '+jogo.nome:'Treinando sua linha')+': lance '+h.length+' de '+jogo.linha.length+'.');
-  else if(posId(game)>=0&&roadsHere().length)P2('Vocês ainda estão na abertura.');
+ else{const l=naLinha();if(!h.length&&jogo.lado==='w')P2('Faça o primeiro lance. A cada jogada, eu explico a sua e a do computador.');if(l||(jogo.linha&&!jogo.solto&&h.length<jogo.linha.length))P2((jogo.nome?'Treinando '+jogo.nome:'Treinando sua linha')+': lance '+h.length+' de '+jogo.linha.length+'.');
+  else if(h.length<20&&posId(game)>=0&&roadsHere().length){}
   else if(ehFinal())P2('Agora é final: traga o rei para o centro, crie um peão passado e ponha a torre atrás dele.');
   else{const p=planoDe();cx.append(E('p',{},E('b',{textContent:'A abertura acabou. Seu plano:'})));p&&cx.append(...caixaPlano(p,jogo.lado))}}
- if(aviso)P2(aviso);if(semMotor)P2('O motor não carregou neste navegador. O computador está jogando no modo simples, mais fraco.');
- if(!inicio&&!f){const c=E('input',{type:'checkbox',id:'verC',checked:guarda('ver')!=='0'});c.onchange=()=>{guarda('ver',c.checked?'1':'0');refresh()};v.append(E('label',{className:'chk'},c,'Mostrar o caminho no tabuleiro'))}
+
+ if(aviso){const d=E('div',{className:'box'},E('p',{},E('b',{textContent:'Dica: '}),aviso));topoJ.append(d)}caixaEx(topoJ);if(semMotor)P2('O motor não carregou neste navegador. O computador está jogando no modo simples, mais fraco.');
+ listaEx(v);if(!cx.childNodes.length)cx.remove();
  v.append(E('div',{className:'seg',style:'grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:12px'},f?null:bot('Desistir',()=>{cancela();jogo.pausa=null;jogo.fim={r:-1,des:1,t:'Você desistiu. Acontece até com campeão.'};refresh()}),bot(jogo.tre?'Voltar aos treinos':jogo.lic||inicio?'Voltar ao estudo':'Trocar adversário',()=>{if(jogo.tre){const t=jogo.tre;troca('tre');if(t==='mestre')abreTreino(t)}else if(inicio){const l=LICOES.find(x=>x.fen===inicio);abreLicao(l.id)}else{jogo=null;zera();aba();mostra()}})))}
 function painelEst(v){v.replaceChildren();
  if(licao){const l=licao,fim=l.sol&&passo>=l.sol.length;v.append(E('p',{className:'kick',textContent:l.g,style:'margin-top:2px'}),E('h2',{id:'licT',className:'lt',textContent:l.t}),E('p',{className:'txt',textContent:l.d}));
@@ -2809,7 +2909,7 @@ function painelEst(v){v.replaceChildren();
  v.append(E('p',{className:'kick',textContent:feitas.size+' de '+LICOES.length+' lições concluídas'}));
  for(const g of ['Tática','Estratégia','Finais']){const u=E('div',{className:'lic'});for(const l of LICOES.filter(x=>x.g===g)){const b=E('button',{type:'button',className:feitas.has(l.id)?'ok':''},E('i',{textContent:feitas.has(l.id)?'✓':''}),l.t);if(l===licao)b.setAttribute('aria-current','true'),b.style.fontWeight=600;b.onclick=()=>abreLicao(l.id);u.append(b)}v.append(E('h3',{textContent:g}),u)}}
 const proxima=()=>{if(licao&&!licao.sol)feita(licao.id);const i=licao?LICOES.indexOf(licao):-1;abreLicao(LICOES[(i+1)%LICOES.length].id)};
-function aba(){for(const [k,i] of [['exp','tExp'],['jog','tJog'],['est','tEst'],['tre','tTre']])$(i).setAttribute('aria-selected',modo===k);$('vJog').dataset.k=''}
+function aba(){document.documentElement.dataset.modo=modo==='jog'&&jogo?'jogo':modo;for(const [k,i] of [['exp','tExp'],['jog','tJog'],['est','tEst'],['tre','tTre']])$(i).setAttribute('aria-selected',modo===k);$('vJog').dataset.k=''}
 function troca(m){if(m===modo)return;fant=null;guardaRec();if(modo==='exp')ultimo=game.history();cancela();paraTempo();tr={tipo:null};busy=false;aviso='';dica=null;modo=m;jogo=null;licao=null;passo=0;
  flipped=false;camT.az=0;zera();if(m==='exp'&&ultimo)for(const s of ultimo)game.move(s);aba();mostra();$('card').querySelector('.cs').scrollTop=0}
 $('tExp').onclick=()=>troca('exp');$('tJog').onclick=()=>troca('jog');$('tEst').onclick=()=>modo==='est'&&licao?(modo='',troca('est')):troca('est');$('tTre').onclick=()=>modo==='tre'?hub():troca('tre');
