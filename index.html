@@ -212,6 +212,8 @@ select.btn{width:100%;padding:0 10px;font-size:16px}
 .lex .nt.liv{background:#8a5a2b}.lex .nt.med{background:#f2c14e;color:#2a1d00}.lex .nt.mau{background:#b93325}
 .lex.ag{border-top:1px solid var(--rule);padding-top:8px;margin-top:8px!important}.lex.pos{opacity:.78}
 #vJog details{margin:0 0 12px}
+.box .rvL{display:flex;width:100%;align-items:center;gap:8px;text-align:left;margin:0 0 6px;font-size:15px}.rvL .nt{font:600 12px/1 'Instrument Sans',system-ui,sans-serif;padding:4px 8px;border-radius:99px;color:#fff;background:#b93325}.rvL .nt.med{background:#f2c14e;color:#2a1d00}.rvL span{margin-left:auto;text-decoration:underline}
+#rvT{margin:10px 0 8px}#rvS{margin-bottom:10px}#rvS .btn{padding:0 6px}#rvJ .btn{margin-top:4px}
 .lt{font:italic 500 28px/1.1 Newsreader,Georgia,serif;margin:4px 0 6px}.esc .lt{font:600 22px/1.2 "Instrument Sans",sans-serif}
 .cs>.foot{padding:14px 0 10px;margin-top:10px;border-top:1px solid var(--rule)}
 #inst{margin-bottom:12px}
@@ -2465,8 +2467,8 @@ const cancela=()=>{vez++;pensando=false;if(ouvir&&W)W.postMessage('stop')};
 function zera(fen){cancela();queue=[];selected=null;dica=null;marca=null;inicio=fen||null;if(fen)game.load(fen);else game.reset();lastKnown=0;offAt=null;tweens.length=0;busy=false}
 function mostra(){showTargets(null);rebuild();refresh()}
 const naLinha=()=>{if(!jogo||!jogo.linha||jogo.solto)return null;const h=game.history();return h.every((s,i)=>s===jogo.linha[i])?jogo.linha[h.length]||null:null};
-function podeJogar(){if(game.game_over())return false;if(modo==='jog')return !!jogo&&!jogo.fim&&!jogo.pausa&&!pensando&&game.turn()===jogo.lado;if(modo==='tre'&&tr.tipo==='calc')return false;if(modo==='tre')return tr.tipo==='mestre'?tr.est==='vez':!!tr.p&&tr.est==='vez'&&passo%2===1&&passo<tr.p.ms.length;if(modo==='est')return !!licao&&!!licao.sol&&passo<licao.sol.length&&passo%2===0;return true}
-function lanceMeu(san){if(busy||!podeJogar())return;dica=null;
+function podeJogar(){if(game.game_over())return false;if(modo==='jog'&&jogo&&jogo.rv)return jogo.rv.m==='tenta'&&!jogo.rv.ok&&!jogo.rv.calc&&game.turn()===jogo.lado;if(modo==='jog')return !!jogo&&!jogo.fim&&!jogo.pausa&&!pensando&&game.turn()===jogo.lado;if(modo==='tre'&&tr.tipo==='calc')return false;if(modo==='tre')return tr.tipo==='mestre'?tr.est==='vez':!!tr.p&&tr.est==='vez'&&passo%2===1&&passo<tr.p.ms.length;if(modo==='est')return !!licao&&!!licao.sol&&passo<licao.sol.length&&passo%2===0;return true}
+function lanceMeu(san){if(busy||!podeJogar())return;dica=null;if(modo==='jog'&&jogo.rv)return tentaRv(san);
  if(modo==='tre')return lanceTre(san);
  if(modo==='est'){const c=licao.sol[passo],alt=(licao.alt||{})[passo]||[];
   if(san===c||alt.includes(san)||(san.endsWith('#')&&c.endsWith('#'))){aviso='';passo++;play(san)}else{aviso='Ainda não é '+pt(san)+'. Tente de novo ou peça uma dica.';selected=null;showTargets(null);refresh()}return}
@@ -2481,13 +2483,14 @@ async function pensa(){const v=vez;pensando=true;exT++;painel();const t0=Date.no
 function fimDe(){if(!game.game_over())return null;if(game.in_checkmate()){const g=game.turn()==='w'?'b':'w';return {r:g===jogo.lado?1:-1,t:g===jogo.lado?'Xeque-mate! Você venceu.':'Xeque-mate. O computador venceu.'}}
  return {r:0,t:game.in_stalemate()?'Empate: rei afogado.':game.insufficient_material()?'Empate: falta material para dar mate.':game.in_threefold_repetition()?'Empate por repetição.':'Empate pela regra dos 50 lances.'}}
 function depois(){pinta2();setas2();
+ if(modo==='jog'&&jogo&&jogo.rv)return painel();
  if(modo==='jog'&&jogo){anota();jogo.fim=jogo.fim&&jogo.fim.des?jogo.fim:fimDe();if(jogo.fim&&jogo.lic&&(jogo.fim.r===1||(jogo.meta==='empatar'&&jogo.fim.r===0)))feita(jogo.lic);
   if(jogo.fim&&!jogo.conta){jogo.conta=1;if(!inicio){P.part[jogo.fim.r===1?'v':jogo.fim.r===0?'e':'d']++}hojeTreinei();gravaP()}
   if(!jogo.fim&&!jogo.pausa&&!pensando&&game.turn()!==jogo.lado)pensa();else if(!jogo.fim&&!jogo.pausa&&!pensando)prepara()}
  if(modo==='est'&&licao&&licao.sol){if(passo>=licao.sol.length)feita(licao.id);else if(passo%2){const v=vez,s=licao.sol[passo];setTimeout(()=>{if(v===vez&&modo==='est'&&!busy){passo++;play(s)}},RM?150:550)}}
  if(modo==='tre')depoisTre();
  painel()}
-async function pedeDica(){if(!podeJogar()||busy)return;
+async function pedeDica(){if(!podeJogar()||busy)return;if(modo==='jog'&&jogo.rv)return dicaRv();
  if(modo==='tre'){const c=tr.tipo==='mestre'?game.moves({verbose:true}).find(x=>x.san===tr.ms[game.history().length]):deUci(tr.p.ms[passo]);if(!c)return;if(tr.tipo!=='mestre'&&!tr.erro){tr.erro=true;contaProb(false)}aviso='Olhe para a peça em '+c.from+'.';if(tr.tipo==='mestre')tr.msg=aviso;dica=[c.from,c.from];refresh();return}if(modo==='est'){const m=game.moves({verbose:true}).find(x=>x.san===licao.sol[passo]);aviso='A peça certa está marcada: '+pt(m.san)+'.';dica=[m.from,m.to];refresh();return}
  const l=naLinha();let m=l&&game.moves({verbose:true}).find(x=>x.san===l);const v=vez;if(!m){exT++;aviso='Procurando um bom lance...';painel();const r=await pergunta({go:'movetime 900',o:{'Skill Level':20,MultiPV:1}});if(v!==vez||!podeJogar())return;m=r?deUci(r.best):reserva()}
  const hv=game.history({verbose:true});aviso=(l?'Na linha que você treina, o lance é ':'Boa ideia: ')+pt(m.san)+'. '+fatos(game.fen(),m.san,hv[hv.length-1],inicio?40:hv.length).slice(0,2).join(' ').replace('estava','está');dica=[m.from,m.to];refresh()}
@@ -2514,7 +2517,7 @@ const passado=(M,sq)=>{const c=M[sq].color,d=c==='w'?1:-1,f=sq.charCodeAt(0);ret
 // devolve frases sobre o que o lance faz, da mais importante para a menos
 function fatos(fen,san,ant,ply){const g=new Chess(fen),A=mapa(g),mv=g.move(san);if(!mv)return [];const B=mapa(g),c=mv.color,o=inv(c),a=mv.from,z=mv.to,t=B[z].type,F=[],ini=ply<24,cas=c==='w'?'1':'8',cen=['d4','e4','d5','e5'];
  if(g.in_checkmate())return ['É xeque-mate.'];
- const roque=/[kq]/.test(mv.flags),xeque=g.in_check();
+ const roque=/[kq]/.test(mv.flags),xeque=g.in_check();{const p=fen.split(' '),q=new Chess(fen);if(!q.in_check()){p[1]=o;p[3]='-';const am=new Chess(p.join(' ')).moves().find(s=>s.endsWith('#'));if(am&&!g.moves().some(s=>s.endsWith('#')))F.push('Impede o mate '+pt(am)+'.')}}
  if(roque)F.push('Faz o roque: o rei fica mais protegido e a torre entra no jogo.');
  if(mv.promotion)F.push('O peão chega à última casa e vira '+NP[t].slice(2)+'.');
  if(mv.captured){if(mv.flags.includes('e'))F.push('Captura o peão en passant, de passagem.');else if(ant&&ant.captured&&ant.to===z)F.push('Retoma em '+z+' e recupera material.');else F.push('Captura '+oP(mv.captured,z)+(!capturam(B,z,o).length?(!miram(A,z,o).length?', que estava sem defesa.':', e o adversário não consegue retomar.'):'.'))}
@@ -2541,6 +2544,7 @@ function fatos(fen,san,ant,ply){const g=new Chess(fen),A=mapa(g),mv=g.move(san);
  return F}
 /* ---------- conversa da partida: o que cada lance fez, a nota e a ameaça ---------- */
 let exT=0;
+const problema=(l,f)=>(/^(Captura|Retoma|Dá|Ataca|Ameaça|Crava|Prende|É x)/.test(f)?'O problema: permite ':'A resposta mais forte é ')+l+'. '+f;
 const lim=s=>Math.max(-1000,Math.min(1000,s)),PROFJ={go:'depth 12 movetime 800'};
 const NOTA=[[15,'Excelente','bom'],[45,'Ótimo','bom'],[90,'Bom','bom'],[170,'Impreciso','med'],[300,'Erro','mau'],[1e9,'Erro grave','mau']];
 function jogoAte(n){const g=new Chess(inicio||undefined);game.history().slice(0,n).forEach(s=>g.move(s));return g}
@@ -2557,13 +2561,13 @@ async function julga(v){const n=game.history().length;if(!n||semMotor)return;con
  if(igual){e.n='Melhor lance';e.k='bom';return}
  const q=NOTA.find(x=>perda<x[0]);e.n=q[1];e.k=q[2];if(perda<90)return;
  const mb=mvDe(g0,a.u),rp=mvDe(g1,d[0].m),t=[];
- if(rp)t.push(d[0].s>=9000?'O problema: permite um mate forçado, começando com '+pt(rp.san)+'.':'O problema: permite '+pt(rp.san)+'. '+frase(g1,rp.san));
+ if(rp)t.push(d[0].s>=9000?'O problema: permite um mate forçado, começando com '+pt(rp.san)+'.':problema(pt(rp.san),frase(g1,rp.san)));
  if(mb)t.push(a.s>=9000?'Havia mate forçado, começando com '+pt(mb.san)+'.':'Melhor era '+pt(mb.san)+'. '+frase(g0,mb.san));e.pq=t}
 // na vez do jogador: avalia a posição e procura a ameaça do computador
 async function prepara(){const n=game.history().length,k=game.fen(),v=vez;if(semMotor||(jogo.av&&jogo.av.k===k&&jogo.av.ok))return;const tk=++exT,val=()=>tk===exT&&v===vez&&jogo&&game.fen()===k;
  const r=await analisa(jogoAte(n),PROFJ.go,1,inicio);if(!val()||!r)return;const av={k,s:r[0].s,u:r[0].m,p:r[0].p};jogo.av=av;
  const pr=n>1?jogo.ex[n-2].dep:null;if(pr!=null&&n&&lim(pr)+lim(av.s)>=170)av.erro=true;
- if(!game.in_check()&&n){const c=k.split(' ');c[1]=inv(c[1]);c[3]='-';const q=c.join(' '),z=await pergunta({go:'depth 10 movetime 600',o:{'Skill Level':20,MultiPV:1}},'position fen '+q);if(!val())return;const w=z&&z.pv[1];
+ if(!game.in_check()&&n){const c=k.split(' ');c[1]=inv(c[1]);c[3]='-';const q=c.join(' '),z=await pergunta({go:'depth 10 movetime 600',o:{'Skill Level':20,MultiPV:1,Contempt:0}},'position fen '+q);if(!val())return;const w=z&&z.pv[1];
   if(w){const g=new Chess(q),m=mvDe(g,w.m);if(m){const f=fatos(q,m.san,null,40)[0],d=lim(w.s)+lim(av.s),mate=w.s>=9000&&av.s>-9000;if(mate||d>=300||(d>=150&&/^(Captura|Retoma|Dá|Ataca)/.test(f)))av.am=[pt(m.san),mate?'pode levar a mate':f.replace('estava','está').replace(/\.$/,'').replace(/^./,x=>x.toLowerCase())]}}}
  av.ok=1;painel()}
 const comoEsta=s=>{const a=Math.abs(s);if(a<=60)return 'equilibrada';const q=s>0?'você ':'o computador ';return q+(a>=9000?'tem mate forçado':a>300?'está ganhando':a>160?'está melhor':'está um pouco melhor')};
@@ -2584,6 +2588,35 @@ function listaEx(v){const x=jogo.ex||[];if(x.length<3)return;const d=E('details'
  x.forEach((e,i)=>{const k=i0+i,p=linhaEx(e);p[0].prepend((Math.floor(k/2)+1)+(k%2?'... ':'. '));b.append(...p)});d.ontoggle=()=>{if(jogo)jogo.abL=d.open};d.append(b);v.append(d)}
 
 
+
+/* ---------- rever os erros da partida no tabuleiro ---------- */
+const notaDe=x=>NOTA.find(n=>x.p<n[0]);
+const reveLance=x=>{const g=new Chess();jogo.hist.slice(0,x.i).forEach(s=>g.move(s));return g};
+const falaDe=(g,san,q)=>{const h=g.history({verbose:true});return fatos(g.fen(),san,h[h.length-1],h.length).slice(0,q||2).join(' ').replace('estava','está')};
+function porqueRuim(x){const g=reveLance(x);g.move(x.j);const m=x.r&&mvDe(g,x.r);return !m?'':x.mt?'O problema: permite um mate forçado, começando com '+pt(m.san)+'.':problema(pt(m.san),falaDe(g,m.san,1))}
+const quietos=async v=>{while(busy&&v===vez)await espera(60);return v===vez};
+async function irRv(i,m){const l=jogo.rev.l,x=l[i];if(!x)return;jogo.rv={i,m,msg:'',ok:false};const base=jogo.hist.slice(0,x.i);zera();for(const s of base)game.move(s);const u=game.history({verbose:true}).pop();marca=u?[u.from,u.to]:null;aviso='';mostra();topo();if(m==='tenta')return;
+ const v=vez;await espera(RM?200:800);if(v!==vez)return;play(m==='erro'?x.j:x.ms);if(m!=='erro'||!x.r)return;await espera(RM?500:1300);if(!await quietos(v))return;const z=mvDe(game,x.r);if(z)play(z.san)}
+function sairRv(){const h=jogo.hist;jogo.rv=null;zera();for(const s of h)game.move(s);const u=game.history({verbose:true}).pop();marca=u?[u.from,u.to]:null;mostra();topo()}
+function jogarDaqui(){const x=jogo.rev.l[jogo.rv.i],h=jogo.hist.slice(0,x.i),o={nivel:jogo.nivel,lado:jogo.lado};comeca(o);cancela();jogo.conta=1;jogo.daqui=Math.floor(x.i/2)+1;for(const s of h)game.move(s);const u=game.history({verbose:true}).pop();marca=u?[u.from,u.to]:null;mostra();topo()}
+async function tentaRv(san){const r=jogo.rv,x=jogo.rev.l[r.i],v=vez,g=reveLance(x),fica=t=>{r.msg=t;r.calc=false;selected=null;showTargets(null);refresh()};
+ if(san===x.ms){r.ok=true;r.msg='Isso! '+pt(san)+' era o melhor. '+falaDe(g,san);return play(san)}
+ if(san===x.j)return fica('Esse foi o lance da partida. '+porqueRuim(x)+' Pense em outra ideia.');
+ const fala=falaDe(g,san);g.move(san);if(g.in_checkmate()){r.ok=true;r.msg='Xeque-mate! Também resolvia.';return play(san)}
+ r.calc=true;r.msg='Avaliando '+pt(san)+'...';selected=null;showTargets(null);refresh();const a=await analisa(g,{...PROFJ}.go,1);if(v!==vez||!jogo||jogo.rv!==r)return;
+ if(!a)return fica('Não era o melhor lance. Tente de novo ou toque em Ver o melhor.');const perda=lim(x.s)-lim(-a[0].s);
+ if(perda<60){r.calc=false;r.ok=true;r.msg='Boa! '+pt(san)+' também resolve. '+fala+' O mais forte era '+pt(x.ms)+'.';return play(san)}
+ const m=mvDe(g,a[0].m);fica(pt(san)+(perda<x.p-60?' é melhor que o lance da partida, mas ainda não resolve':' também dá problema')+': '+(a[0].s>=9000?'permite mate forçado, começando com '+pt(m.san)+'.':'permite '+pt(m.san)+'. '+falaDe(g,m.san,1))+' Tente de novo.')}
+function dicaRv(){const x=jogo.rev.l[jogo.rv.i],m=reveLance(x).moves({verbose:true}).find(z=>z.san===x.ms);jogo.rv.msg='Dica: use '+oP(m.piece,m.from)+'.';dica=[m.from,m.from];refresh()}
+function painelRv(v){const r=jogo.rv,l=jogo.rev.l,x=l[r.i],g=reveLance(x),b=E('div',{className:'box',id:'rvJ'});b.setAttribute('aria-live','polite');const P=(...t)=>b.append(E('p',{className:'lex'},...t));
+ v.append(E('h3',{id:'rvT',textContent:'Erro '+(r.i+1)+' de '+l.length+' · lance '+(Math.floor(x.i/2)+1)}));
+ const s=E('div',{className:'seg',id:'rvS'});[['erro','Ver o erro'],['melhor','Ver o melhor'],['tenta','Tentar']].forEach(([k,t])=>{const q=bot(t,()=>irRv(r.i,k));q.setAttribute('aria-pressed',r.m===k);s.append(q)});v.append(s);
+ if(r.m==='erro'){P(E('b',{textContent:'Você jogou '+pt(x.j)}),E('i',{className:'nt '+notaDe(x)[2],textContent:notaDe(x)[1]}),' '+falaDe(g,x.j));const t=porqueRuim(x);if(t)P(t);}
+ else if(r.m==='melhor'){P(E('b',{textContent:'O melhor era '+pt(x.ms)}),E('i',{className:'nt bom',textContent:'Melhor lance'}),' '+falaDe(g,x.ms,3));P('Na partida você jogou '+pt(x.j)+'. '+porqueRuim(x))}
+ else{if(!r.msg)P('O jogo voltou para antes do erro. O que você jogaria agora? Mova a peça no tabuleiro.');else P(r.msg)}
+ v.append(b);if(r.m==='tenta'&&r.ok&&r.i<l.length-1)b.append(bot('Próximo erro',()=>irRv(r.i+1,'tenta'),'btn pri'));
+ v.append(bot('Continuar a partida daqui',jogarDaqui,'btn pri big'));
+ const n=E('div',{className:'seg',style:'grid-template-columns:repeat(2,minmax(0,1fr));margin:8px 0 12px'});const an=bot('Erro anterior',()=>irRv(r.i-1,'erro')),pr=bot('Próximo erro',()=>irRv(r.i+1,'erro'));an.disabled=!r.i;pr.disabled=r.i>=l.length-1;if(l.length>1)n.append(an,pr);n.append(bot('Voltar ao resultado',sairRv),bot('Jogar do início',()=>comeca({nivel:jogo.nivel,lado:jogo.lado,linha:jogo.linha,nome:jogo.nome})));v.append(n)}
 
 /* ---------- depois da abertura ---------- */
 const PLANOS=[
@@ -2764,7 +2797,7 @@ function painelCalc(v,cab,cx,Pt){cab('Calcular a variante','Sua pontuação de c
 const linkP=g=>E('p',{},E('a',{href:'https://lichess.org/'+g,target:'_blank',rel:'noopener',textContent:'Ver a partida original no Lichess',style:'color:inherit'}));
 
 /* ---------- a máquina cria problemas ---------- */
-async function analisa(g,go,mpv,fen0){const h=g.history({verbose:true});const r=await pergunta({go,o:{'Skill Level':20,MultiPV:mpv}},'position '+(fen0?'fen '+fen0:'startpos')+(h.length?' moves '+h.map(uciDe).join(' '):''));return r&&Object.keys(r.pv).length?Object.keys(r.pv).sort((a,b)=>a-b).map(k=>r.pv[k]).filter(x=>x&&x.m):null}
+async function analisa(g,go,mpv,fen0){const h=g.history({verbose:true});const r=await pergunta({go,o:{'Skill Level':20,MultiPV:mpv,Contempt:0}},'position '+(fen0?'fen '+fen0:'startpos')+(h.length?' moves '+h.map(uciDe).join(' '):''));return r&&Object.keys(r.pv).length?Object.keys(r.pv).sort((a,b)=>a-b).map(k=>r.pv[k]).filter(x=>x&&x.m):null}
 const faz=(g,u)=>g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});
 function detecta(fen,ms){const V={p:1,n:3,b:3,r:5,q:9,k:20},g=new Chess(fen);faz(g,ms[0]);const t=[],antes=g.fen(),m=faz(g,ms[1]);if(!m)return t;const f=new Chess(fen);ms.forEach(u=>faz(f,u));
  if(f.in_checkmate()){const n=ms.length/2;if(n<=4)t.push('mateIn'+n)}
@@ -2784,13 +2817,13 @@ async function cria(){cancela();const v=vez;tr.est='criando';tr.p=null;aviso='';
    const b=a.filter(x=>x.s>a[0].s-420),w=b.map(x=>Math.exp((x.s-a[0].s)/110));let k=Math.random()*w.reduce((x,y)=>x+y,0),e=b[0];for(let j=0;j<b.length;j++){k-=w[j];if(k<=0){e=b[j];break}}ant=-e.s;faz(g,e.m);if(Math.abs(e.s)>650)break}}
  tr.est='falha';painel()}
 // depois da partida: acha os piores lances e transforma em problemas
-async function revisa(){const v=vez,h=game.history({verbose:true}),g=new Chess(),eu=jogo.lado;jogo.rev={i:0,n:h.length,l:[]};painel();let ant=null;
+async function revisa(){const v=vez,h=game.history({verbose:true}),g=new Chess(),eu=jogo.lado;jogo.rev={i:0,n:h.length,l:[]};jogo.hist=h.map(m=>m.san);painel();let ant=null;
  for(let i=0;i<=h.length;i++){let s=null,a=null;if(i<h.length||!g.game_over()){a=await analisa(g,'depth 11',1);if(v!==vez||!jogo)return;if(a)s=a[0].s}else s=g.in_checkmate()?-1e4:0;
-  if(i&&ant&&h[i-1].color===eu&&s!==null){const perda=Math.min(1000,ant.s)-Math.min(1000,-s);if(perda>=130&&ant.m!==uciDe(h[i-1]))jogo.rev.l.push({i:i-1,p:perda,j:h[i-1].san,m:ant.m})}
+  if(i&&ant&&h[i-1].color===eu&&s!==null){const perda=Math.min(1000,ant.s)-Math.min(1000,-s);if(perda>=130&&ant.m!==uciDe(h[i-1]))jogo.rev.l.push({i:i-1,p:perda,j:h[i-1].san,m:ant.m,s:ant.s,r:a?a[0].m:null,mt:s>=9000})}
   ant=a?{s,m:a[0].m}:null;if(i<h.length)g.move(h[i].san);jogo.rev.i=i;const e=$('revN');if(e)e.textContent='Analisando lance '+Math.min(i+1,h.length)+' de '+h.length+'...'}
  const L=jogo.rev.l.sort((a,b)=>b.p-a.p).slice(0,5).sort((a,b)=>a.i-b.i);
  for(const x of L){const q=new Chess();for(let k=0;k<x.i;k++){x.fen=q.fen();q.move(h[k].san)}const m=q.moves({verbose:true}).find(z=>uciDe(z)===x.m);x.ms=m?m.san:x.m;if(x.i>0){q.reset();h.slice(0,x.i).forEach(z=>q.move(z.san));const a2=await analisa(q,'depth 12',2);if(v!==vez||!jogo)return;x.uni=a2&&a2[0].m===x.m&&(!a2[1]||a2[0].s-a2[1].s>=90);if(!x.uni)continue;const ms=uciDe(h[x.i-1])+' '+x.m,id='j'+Date.now()+x.i;P.er.push([id,x.fen,ms,0,detecta(x.fen,ms.split(' ')),'',1])}}
- P.er=P.er.slice(-120);jogo.rev={ok:1,l:L};gravaP();painel()}
+ P.er=P.er.slice(-120);jogo.rev={ok:1,l:L};gravaP();if(L.length)irRv(0,'erro');else painel()}
 
 /* ---------- coordenadas ---------- */
 function coord(){tr.est='pronto';zera();flipped=Math.random()<.5;camT.az=flipped?Math.PI:0;mostra()}
@@ -2872,6 +2905,7 @@ function painel(){
  const h=game.history();
  $('undo').textContent=modo==='est'?'Refazer':'Voltar';$('wander').textContent=modo==='exp'?'Passear':'Dica';$('reset').textContent=modo==='est'?'Próxima':modo==='jog'?'Nova':'Reiniciar';
  $('undo').disabled=modo==='est'?!licao:modo==='jog'?!jogo||h.length<(jogo.lado==='w'?1:2):!h.length;$('wander').disabled=modo!=='exp'&&!podeJogar();$('reset').disabled=modo==='jog'&&!jogo;
+ if(modo==='jog'&&jogo&&jogo.rv){$('undo').textContent='Repetir';$('undo').disabled=false}
  if(modo==='tre'){const pr=['prob','erros','maq'].includes(tr.tipo)&&tr.p;$('undo').textContent='Refazer';$('undo').disabled=!pr;if(tr.tipo==='calc'){$('undo').textContent='Voltar';$('undo').disabled=tr.est!=='vez'||!tr.lin.length;$('wander').disabled=tr.est!=='vez';$('reset').textContent='Próximo';$('reset').disabled=tr.est!=='ok';painelTre($('vTre'));return}$('wander').disabled=!podeJogar()||tr.tipo==='seq'||tr.tipo==='tempo';$('reset').textContent='Próximo';$('reset').disabled=!pr||tr.est!=='ok';painelTre($('vTre'));return}
  if(modo==='exp'){const p=planoDe(),d=$('plano');d.replaceChildren();if(p){const ab=!roadsHere().length||guarda('plano')==='1';const de=E('details',{open:ab},E('summary',{textContent:'E depois da abertura?'}),E('div',{className:'box'},...caixaPlano(p)));de.querySelector('summary').onclick=()=>guarda('plano',de.open?'0':'1');d.append(de)}}
  if(modo==='jog'){if(!jogo)montaJogo(jv);else painelJogo(jv)}
@@ -2882,12 +2916,12 @@ function montaJogo(v){if(v.dataset.k==='m'){return}v.dataset.k='m';v.replaceChil
  const sl=E('select',{className:'btn',id:'selAb'});sl.append(E('option',{value:'',textContent:'Livre, o computador varia'}));if(ultimo&&ultimo.length)sl.append(E('option',{value:'x',textContent:'A linha que eu estava explorando'}));LINHAS.forEach((l,i)=>sl.append(E('option',{value:i,textContent:l[0]})));
  v.append(E('h3',{},E('label',{htmlFor:'selAb',textContent:'Abertura para treinar'})),sl,E('h3',{textContent:'Você joga de'}),sg,E('h3',{textContent:'Escolha o adversário'}),nv,
   bot('Começar partida',()=>{const k=sl.value,l=k===''?null:k==='x'?ultimo:LINHAS[k][1].split(' ');comeca({nivel,lado:cor==='?'?(Math.random()<.5?'w':'b'):cor,linha:l,nome:k===''||k==='x'?'':LINHAS[k][0]})},'btn pri big'))}
-function painelJogo(v){v.dataset.k='j';v.replaceChildren();const n=NIVEIS[jogo.nivel],h=game.history(),f=jogo.fim;
+function painelJogo(v){v.dataset.k='j';v.replaceChildren();if(jogo.rv)return painelRv(v);const n=NIVEIS[jogo.nivel],h=game.history(),f=jogo.fim;
  const topoJ=E('div');v.append(topoJ);v.append(E('div',{className:'adv',innerHTML:pecaSvg(jogo.lado==='w'?'b':'w',n.p)},E('div',{},E('b',{textContent:n.n}),E('span',{textContent:f?'Partida encerrada':pensando?'Pensando...':jogo.pausa?'Esperando você decidir':'Sua vez, você está de '+(jogo.lado==='w'?'brancas':'pretas')}))));
  const cx=E('div',{className:'box'});cx.setAttribute('aria-live','polite');v.append(cx);const P2=t=>cx.append(E('p',{textContent:t}));
  if(f){cx.append(E('p',{},E('b',{textContent:f.t})));if(jogo.meta)P2(f.r===1||(jogo.meta==='empatar'&&f.r===0)?'Objetivo cumprido. Esse final você já sabe.':'O objetivo era '+jogo.meta+'. Tente de novo.');
-  if(jogo.rev&&!jogo.rev.ok)cx.append(E('p',{id:'revN',textContent:'Analisando a partida...'}));else if(jogo.rev){if(!jogo.rev.l.length)P2('Nenhum erro grave. Partida limpa!');else{cx.append(E('p',{},E('b',{textContent:'Seus piores momentos:'})));jogo.rev.l.forEach(x=>P2('Lance '+(Math.floor(x.i/2)+1)+': você jogou '+pt(x.j)+'. O melhor era '+pt(x.ms)+'.'));const nu=jogo.rev.l.filter(x=>x.uni).length;if(nu){P2(nu===1?'Um deles virou problema para você treinar.':nu+' deles viraram problemas para você treinar.');cx.append(bot('Praticar meus erros',()=>{troca('tre');abreTreino('erros')},'btn pri'))}}}
-  else if(!inicio&&h.length>=8&&!semMotor)cx.append(bot('Revisar meus erros',revisa,'btn pri'));cx.append(bot('Jogar de novo',()=>comeca({...jogo,fen:inicio}),'btn pri'));if(jogo.nivel<3&&f.r===1)cx.append(bot('Subir para '+NIVEIS[jogo.nivel+1].n,()=>{nivel=jogo.nivel+1;guarda('nivel',nivel);comeca({...jogo,nivel,fen:inicio})}))}
+  if(jogo.rev&&!jogo.rev.ok)cx.append(E('p',{id:'revN',textContent:'Analisando a partida...'}));else if(jogo.rev){if(!jogo.rev.l.length)P2('Nenhum erro grave. Partida limpa!');else{cx.append(E('p',{},E('b',{textContent:'Seus piores momentos:'})));jogo.rev.l.forEach((x,i)=>cx.append(E('button',{type:'button',className:'btn rvL',onclick:()=>irRv(i,'erro')},'Lance '+(Math.floor(x.i/2)+1)+': '+pt(x.j),E('i',{className:'nt '+notaDe(x)[2],textContent:notaDe(x)[1]}),E('span',{textContent:'Rever'}))));const nu=jogo.rev.l.filter(x=>x.uni).length;if(nu){P2(nu===1?'Um deles virou problema para você treinar.':nu+' deles viraram problemas para você treinar.');cx.append(bot('Praticar meus erros',()=>{troca('tre');abreTreino('erros')}))}}}
+  else if(!inicio&&h.length>=4&&!semMotor)cx.append(bot('Revisar meus erros',revisa,'btn pri'));cx.append(bot('Jogar de novo',()=>comeca({...jogo,fen:inicio}),'btn pri'));if(jogo.nivel<3&&f.r===1)cx.append(bot('Subir para '+NIVEIS[jogo.nivel+1].n,()=>{nivel=jogo.nivel+1;guarda('nivel',nivel);comeca({...jogo,nivel,fen:inicio})}))}
  else if(jogo.pausa){P2('Na linha que você está treinando, o lance aqui é '+pt(jogo.pausa)+'.');cx.append(bot('Tentar de novo',()=>{jogo.pausa=null;game.undo();marca=null;mostra()},'btn pri'),bot('Seguir assim',()=>{jogo.pausa=null;jogo.solto=true;refresh()}))}
  else if(jogo.meta){P2(jogo.nome+': seu objetivo é '+jogo.meta+'.')}
  else if(inicio)P2(jogo.nome+': jogue a posição até o fim.')
@@ -2914,7 +2948,7 @@ function troca(m){if(m===modo)return;fant=null;guardaRec();if(modo==='exp')ultim
  flipped=false;camT.az=0;zera();if(m==='exp'&&ultimo)for(const s of ultimo)game.move(s);aba();mostra();$('card').querySelector('.cs').scrollTop=0}
 $('tExp').onclick=()=>troca('exp');$('tJog').onclick=()=>troca('jog');$('tEst').onclick=()=>modo==='est'&&licao?(modo='',troca('est')):troca('est');$('tTre').onclick=()=>modo==='tre'?hub():troca('tre');
 const antigo={undo:$('undo').onclick,wander:$('wander').onclick,reset:$('reset').onclick};
-$('undo').onclick=()=>{if(busy)return;marca=null;if(modo==='tre'){if(tr.tipo==='calc')return voltaCalc();if(tr.p){const e=tr.erro,k=tr.p;cancela();tr.est='vez';passo=0;aviso='';zera(k.fen);tr.erro=e;mostra()}return}if(modo==='est')return licao&&abreLicao(licao.id);if(modo==='jog'){if(!jogo)return;cancela();jogo.fim=null;jogo.pausa=null;aviso='';dica=null;game.undo();if(game.turn()!==jogo.lado)game.undo();selected=null;return mostra()}antigo.undo()};
+$('undo').onclick=()=>{if(busy)return;marca=null;if(modo==='tre'){if(tr.tipo==='calc')return voltaCalc();if(tr.p){const e=tr.erro,k=tr.p;cancela();tr.est='vez';passo=0;aviso='';zera(k.fen);tr.erro=e;mostra()}return}if(modo==='est')return licao&&abreLicao(licao.id);if(modo==='jog'){if(!jogo)return;if(jogo.rv)return irRv(jogo.rv.i,jogo.rv.m);jogo.rev=null;cancela();jogo.fim=null;jogo.pausa=null;aviso='';dica=null;game.undo();if(game.turn()!==jogo.lado)game.undo();selected=null;return mostra()}antigo.undo()};
 $('wander').onclick=()=>modo==='exp'?antigo.wander():modo==='tre'&&tr.tipo==='calc'?dicaCalc():pedeDica();
 $('reset').onclick=()=>{if(modo==='exp'){marca=null;antigo.reset()}else if(modo==='tre')proxTre();else if(modo==='est')proxima();else if(jogo)comeca({...jogo,fen:inicio})};
 $('reset').title='';
@@ -2926,7 +2960,7 @@ function start(data){data=data||{};tema(guarda('tema')||(innerWidth>760?'3d':'ve
  try{const d=data;if(d.modo==='est'){modo='est';const l=LICOES.find(x=>x.id===d.lic);if(l){licao=l;inicio=l.fen;game.load(l.fen)}}
   else if(d.modo==='jog'){modo='jog';jogo=d.jogo||null;inicio=jogo&&d.inicio||null;if(inicio)game.load(inicio)}
   else if(d.modo==='tre')modo='tre';
-  if(jogo&&jogo.rev&&!jogo.rev.ok)jogo.rev=null;
+  if(jogo&&jogo.rev&&!jogo.rev.ok)jogo.rev=null;if(jogo&&jogo.rv){jogo.rv=null;d.moves=jogo.hist}
   const ms=Array.isArray(d.moves)&&(d.moves.length||modo!=='exp')?d.moves:['e4','c5','Nf3'];if(modo!=='est'&&modo!=='tre')for(const s of ms)if(!game.move(s))break;
   if(modo==='est'&&licao)flipped=(licao.sol?licao.fen.split(' ')[1]:licao.treino)==='b';else flipped=!!d.flipped;if(flipped)camT.az=camC.az=Math.PI}catch(e){}
  fit();aba();rebuild();refresh();$('load').remove();requestAnimationFrame(frame_)}
