@@ -239,7 +239,6 @@ select.btn{width:100%;padding:0 10px;font-size:16px}
     <div id="b2" role="application" aria-label="Tabuleiro 2D. Clique na peça e na casa, ou arraste."></div>
     <div class="ttl">
       <h1>Atlas de Aberturas</h1>
-      <p class="by">por <a href="https://www.linkedin.com/in/andredspencer" target="_blank" rel="noopener">Andre Spencer</a></p>
       <p id="sub">Toda partida de xadrez começa em um caminho mapeado. Faça um lance e o atlas ilumina as aberturas à frente.</p>
     </div>
     <div id="load">Montando o tabuleiro</div>
@@ -287,7 +286,7 @@ select.btn{width:100%;padding:0 10px;font-size:16px}
       <div id="vJog" hidden></div>
       <div id="vEst" hidden></div>
       <div id="vTre" hidden></div>
-    <div class="foot"><span><button class="btn" id="comp" type="button">Compartilhar o Atlas</button></span><span>Feito por <a href="https://www.linkedin.com/in/andredspencer" target="_blank" rel="noopener">Andre Spencer</a></span><span>Aberturas e problemas: Lichess, CC0. Motor: <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">Stockfish 10</a>, <a href="licenca-stockfish.txt" target="_blank">GPL</a>. Peças 2D: Colin Burnett, CC BY-SA 3.0</span></div>
+    <div class="foot"><span><button class="btn" id="comp" type="button">Compartilhar o Atlas</button></span><span>Baseado no Opening Atlas, de <a href="https://www.linkedin.com/in/andredspencer" target="_blank" rel="noopener">Andre Spencer</a></span><span>Aberturas e problemas: Lichess, CC0. Motor: <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">Stockfish 10</a>, <a href="licenca-stockfish.txt" target="_blank">GPL</a>. Peças 2D: Colin Burnett, CC BY-SA 3.0</span></div>
     </div>
     <div class="ctl">
       <button class="btn" id="undo" type="button">Voltar</button>
@@ -2308,7 +2307,7 @@ function frame_(now){stepTweens(now);
  if(!plano2){R.render(S,cam);placeLabels();turnCompass(az)}requestAnimationFrame(frame_)}
 
 /* ---------- postcard ---------- */
-const MAKER='Andre Spencer';
+
 function wrapText(x,text,maxW,maxLines){const words=text.split(' '),lines=[];let cur='';
  for(const w of words){const t=cur?cur+' '+w:w;if(x.measureText(t).width<=maxW||!cur)cur=t;else{lines.push(cur);cur=w}}
  if(cur)lines.push(cur);
@@ -2356,13 +2355,13 @@ async function makePostcard(){const W=1200,H=1500,BH=930,f=postcardFacts();
  const fy=H-56;x.strokeStyle='#d6c7ad';x.lineWidth=2;x.beginPath();x.moveTo(P,fy-62);x.lineTo(W-P,fy-62);x.stroke();
  x.fillStyle='#1c1512';x.font=`italic 500 44px ${serif}`;x.fillText('Atlas de Aberturas',P,fy);
  const tw=x.measureText('Atlas de Aberturas').width;x.font=`400 22px ${sans}`;x.fillStyle='#6b5a4c';x.fillText(`${uniq.toLocaleString('pt-BR')} aberturas em um só tabuleiro`,P+tw+22,fy-3);
- x.textAlign='right';x.font=`italic 400 34px ${serif}`;x.fillStyle='#1c1512';x.fillText('por '+MAKER,W-P,fy);
+ x.textAlign='right';x.font=`italic 400 34px ${serif}`;x.fillStyle='#1c1512';
  return {canvas:c,facts:f}}
 let pcLast=null,pcFrom=null;
 const pcSay=t=>{$('pcHow').textContent=t};
-const pcCaption=f=>f.name==='Posição inicial'?`Toda partida de xadrez começa em um caminho mapeado. Atlas de Aberturas, por ${MAKER}.`:`${f.off?'Saí do mapa depois de':'Estou em'} ${f.name}${f.eco?` (${f.eco})`:''}: ${f.line}. Encontrado no Atlas de Aberturas, por ${MAKER}.`;
+const pcCaption=f=>f.name==='Posição inicial'?`Toda partida de xadrez começa em um caminho mapeado. Atlas de Aberturas.`:`${f.off?'Saí do mapa depois de':'Estou em'} ${f.name}${f.eco?` (${f.eco})`:''}: ${f.line}. Encontrado no Atlas de Aberturas.`;
 $('post').onclick=async()=>{if(busy||queue.length)return;pcFrom=document.activeElement;
- try{pcLast=await makePostcard();$('pcImg').src=pcLast.canvas.toDataURL('image/jpeg',.92);$('pcImg').alt=`Cartão-postal: tabuleiro de xadrez; lances: ${pcLast.facts.line}; título: ${pcLast.facts.name}. Atlas de Aberturas, por ${MAKER}.`}
+ try{pcLast=await makePostcard();$('pcImg').src=pcLast.canvas.toDataURL('image/jpeg',.92);$('pcImg').alt=`Cartão-postal: tabuleiro de xadrez; lances: ${pcLast.facts.line}; título: ${pcLast.facts.name}. Atlas de Aberturas.`}
  catch(e){pcLast=null;$('pcImg').removeAttribute('src');$('pcImg').alt='';pcSay('Não foi possível desenhar o cartão-postal neste aparelho. Faça uma captura de tela do tabuleiro.');$('pcCopy').hidden=true;$('pcCap').hidden=true;$('pc').hidden=false;$('pcClose').focus();return}
  pcSay('Toque e segure o cartão, ou clique nele com o botão direito, para salvar ou copiar. Uma captura de tela também serve.');
  $('pcCopy').hidden=!(navigator.clipboard&&navigator.clipboard.write&&window.ClipboardItem);$('pcCap').hidden=false;
